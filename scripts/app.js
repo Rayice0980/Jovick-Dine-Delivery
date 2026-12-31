@@ -282,7 +282,7 @@ function boot() {
         const notification = document.createElement("div");
         notification.className = "restaurant-notification";
         notification.innerHTML =
-          '<button type="button" class="restaurant-notification-button" id="restaurantNotificationButton" aria-label="Notifications" aria-expanded="false"><span aria-hidden="true">Notifications</span><span class="restaurant-notification-dot" id="restaurantNotificationDot" hidden></span></button><div class="restaurant-notification-dropdown" id="restaurantNotificationDropdown" hidden><div class="restaurant-notification-heading">Recent activity</div><div id="restaurantNotificationItems"><p class="restaurant-notification-empty">No recent orders or pre-orders.</p></div></div>';
+          '<button type="button" class="restaurant-notification-button" id="restaurantNotificationButton" aria-label="Notifications" aria-expanded="false" aria-controls="restaurantNotificationDropdown"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="restaurant-notification-dot" id="restaurantNotificationDot" hidden></span></button><div class="restaurant-notification-dropdown" id="restaurantNotificationDropdown" hidden><div class="restaurant-notification-heading">Recent activity</div><div id="restaurantNotificationItems"><p class="restaurant-notification-empty">No recent orders or pre-orders.</p></div></div>';
         bagButton.replaceWith(notification);
       }
     }

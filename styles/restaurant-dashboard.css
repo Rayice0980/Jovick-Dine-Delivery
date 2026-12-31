@@ -841,3 +841,9 @@ body[data-page="restaurant-dashboard"] {
   border-radius: 10px;
 }
 #mealPhotoPreview[hidden], #removeMealPhoto[hidden] { display: none; }
+
+.restaurant-notification-button svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
