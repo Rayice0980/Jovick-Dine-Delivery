@@ -1245,6 +1245,9 @@ p {
 #signOutButton {
   margin-top: 10px;
 }
+#signOutButton[hidden] {
+  display: none;
+}
 #resetPasswordForm[hidden] {
   display: none;
 }

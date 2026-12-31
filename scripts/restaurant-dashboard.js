@@ -1206,6 +1206,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         safeElement("strong", "", "Total " + money(order.total)),
       );
       const statusSelect = document.createElement("select");
+        statusSelect.disabled = ["delivered", "cancelled"].includes(order.status);
       statusSelect.setAttribute(
         "aria-label",
         "Update status for " + order.order_number,

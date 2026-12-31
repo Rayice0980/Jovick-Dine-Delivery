@@ -20,7 +20,7 @@ const page = document.body.dataset.page || "home";
 const navItems = [
   ["Home", "index.html", "home"],
   ["Our menu", "foods.html", "foods"],
-  ["Our story", "about.html", "about"],
+  ["About us", "about.html", "about"],
   ["How it works", "features.html", "features"],
   ["Contact", "contact.html", "contact"],
 ];
@@ -60,7 +60,7 @@ function foodCard(f) {
     f.image +
     '" alt="' +
     f.name +
-    '" onerror="this.style.opacity=.15"><span class="food-tag">' +
+    '" onerror="this.onerror=null;this.src=\'images/food-illustration.svg\'"><span class="food-tag">' +
     f.tag +
     '</span></div><div class="food-body"><div class="food-title-row"><h3>' +
     f.name +

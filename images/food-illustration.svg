@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Illustrated plate of rice and vegetables">
+  <rect width="800" height="520" rx="24" fill="#e9ddc4"/>
+  <path d="M0 380L800 240V520H0Z" fill="#d5c09a"/>
+  <circle cx="400" cy="264" r="208" fill="#b5a587" opacity=".5"/>
+  <circle cx="400" cy="250" r="208" fill="#fff9e9"/>
+  <circle cx="400" cy="250" r="179" fill="#e7dfc9"/>
+  <path d="M242 250c0-93 71-152 157-152 66 0 122 40 136 99-52 21-88 59-121 142-89 43-172-5-172-89Z" fill="#c75e24"/>
+  <g fill="#f39b43">
+    <ellipse cx="302" cy="177" rx="19" ry="6" transform="rotate(-25 302 177)"/>
+    <ellipse cx="355" cy="141" rx="17" ry="6" transform="rotate(20 355 141)"/>
+    <ellipse cx="407" cy="173" rx="18" ry="6" transform="rotate(-30 407 173)"/>
+    <ellipse cx="317" cy="233" rx="18" ry="6" transform="rotate(25 317 233)"/>
+    <ellipse cx="371" cy="206" rx="18" ry="6" transform="rotate(-20 371 206)"/>
+    <ellipse cx="279" cy="270" rx="18" ry="6" transform="rotate(-25 279 270)"/>
+    <ellipse cx="350" cy="289" rx="19" ry="6" transform="rotate(20 350 289)"/>
+    <ellipse cx="410" cy="245" rx="17" ry="6" transform="rotate(-20 410 245)"/>
+  </g>
+  <g fill="#387649">
+    <ellipse cx="480" cy="287" rx="43" ry="18" transform="rotate(-38 480 287)"/>
+    <ellipse cx="510" cy="257" rx="38" ry="16" transform="rotate(30 510 257)"/>
+    <ellipse cx="454" cy="331" rx="42" ry="17" transform="rotate(-30 454 331)"/>
+  </g>
+  <g fill="#934126" stroke="#71301e" stroke-width="4">
+    <path d="M442 192q26-35 55-11l24 34q-11 35-47 28l-35-23Z"/>
+    <path d="M482 314q26-29 50-7l15 29q-18 31-49 22l-26-19Z"/>
+  </g>
+  <g fill="#dc4935"><circle cx="325" cy="201" r="10"/><circle cx="393" cy="288" r="9"/><circle cx="450" cy="150" r="10"/></g>
+</svg>

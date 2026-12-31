@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jovick Testing Checklist</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;background:#f5f4ef;color:#203329;margin:0}main{max-width:820px;margin:auto;padding:24px}header{position:sticky;top:0;background:#f5f4ef;padding:12px 0;z-index:1}h1{font-size:26px;margin:0}h2{font-size:20px;margin:0 0 12px}section{background:white;border:1px solid #dce3dc;border-radius:14px;padding:18px;margin:16px 0}label{display:flex;align-items:center;gap:12px;padding:8px 0;cursor:pointer}input{width:21px;height:21px;accent-color:#236b45;flex-shrink:0}label:has(input:checked){color:#236b45}progress{width:100%;height:16px;accent-color:#236b45}button{padding:9px 14px;border:1px solid #236b45;border-radius:8px;background:white;color:#236b45;cursor:pointer}p{margin:6px 0}textarea{width:100%;min-height:90px;border:1px solid #cad5cb;border-radius:8px;padding:10px;font:inherit}
+</style>
+<main><header><h1>Jovick Dine Delivery — Testing</h1><p id="count"></p><progress id="progress" value="0"></progress><p>Tick each item that passes. Progress saves in this browser.</p></header>
+<p><a href="https://jovick-dine-delivery.vercel.app" target="_blank" rel="noopener">Open live website ↗</a></p>
+<div id="sections"></div><section><h2>Problems found</h2><textarea id="notes" placeholder="Write what failed and what happened."></textarea></section>
+<button id="export">Download results</button><p id="status"></p></main>
+<script>
+const groups={
+"Website & design":["Homepage displays correctly","CSS loads on all pages","Navigation links work","Mobile layout works","Desktop layout works","Food images display","About page works","How It Works page works","Contact page works","FAQ page works"],
+"Customer registration & login":["Customer can register","Confirmation email arrives","Customer can sign in","Customer can sign out","Show/hide password works","Password reset works","Customer dashboard opens"],
+"Food menu":["Available dishes appear","Prices display correctly","Restaurant names appear","Ratings appear correctly","Search works","Category filters work","All-dishes catalogue works","Pre-order request form works"],
+"Shopping bag & checkout":["Add food to bag","Increase quantity","Decrease quantity","Remove food","Total calculates correctly","Bag survives refresh","Checkout opens","Delivery details work","Payment preference selection works","Order submission works","Multiple restaurants receive separate orders"],
+"Customer dashboard":["Profile displays correctly","Profile editing works","Order history appears","Order status updates appear","Accepted pre-orders return to bag","Customer can confirm receipt","Restaurant rating works","Order issue reporting works"],
+"Restaurant":["Restaurant registration works","Business details save","Pending approval message appears","Approved restaurant can log in","Restaurant dashboard opens","Shared food catalogue displays","Daily availability works","Restaurant can set prices","Everyday menu works","Special menu works","Menu editing works","Pre-order requests appear","Restaurant can accept pre-orders","Incoming orders appear","Order status can be updated","Notifications work","Mobile dashboard works"],
+"Administrator":["Admin login works","Admin dashboard opens","Pending applications appear","Restaurant approval works","Restaurant rejection works","Status filters work","Admin sign-out works"],
+"End-to-end order":["Restaurant registers","Admin approves restaurant","Restaurant publishes food","Customer sees food","Customer places order","Restaurant receives order","Restaurant confirms order","Restaurant marks order delivered","Customer confirms receipt","Customer rates restaurant"],
+"Future features":["Online payment integration","Payment verification","Live delivery tracking"]
+};
+const key="jovick-testing-checklist-v1"; let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch{}
+const boxes=[];const root=document.getElementById("sections");
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{document.getElementById("status").textContent="Browser storage unavailable. Download results to keep your progress."}const n=boxes.filter(b=>b.checked).length;document.getElementById("count").textContent=n+" of "+boxes.length+" checked";const p=document.getElementById("progress");p.max=boxes.length;p.value=n}
+for(const [group,items] of Object.entries(groups)){const section=document.createElement("section");const heading=document.createElement("h2");heading.textContent=group;section.append(heading);for(const item of items){const id=group+" / "+item;const label=document.createElement("label");const box=document.createElement("input");box.type="checkbox";box.checked=!!saved[id];box.addEventListener("change",()=>{saved[id]=box.checked;save()});label.append(box,document.createTextNode(item));section.append(label);boxes.push(box)}root.append(section)}
+const notes=document.getElementById("notes");notes.value=saved.notes||"";notes.addEventListener("input",()=>{saved.notes=notes.value;save()});save();
+document.getElementById("export").onclick=()=>{let s="Jovick testing results\n";let i=0;for(const [g,items] of Object.entries(groups)){s+="\n"+g+"\n";for(const item of items)s+=(boxes[i++].checked?"[x] ":"[ ] ")+item+"\n"}s+="\nProblems found\n"+notes.value;const url=URL.createObjectURL(new Blob([s],{type:"text/plain"}));const a=document.createElement("a");a.href=url;a.download="jovick-test-results.txt";a.click();URL.revokeObjectURL(url)};
+</script></html>
