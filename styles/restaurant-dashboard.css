@@ -818,3 +818,26 @@ body[data-page="restaurant-dashboard"] {
     line-height: 1.5;
   }
 }
+
+/* Meal photo controls */
+.meal-photo-options { display: grid; gap: 10px; }
+.meal-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.meal-photo-actions label { position: relative; cursor: pointer; }
+.meal-photo-actions input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.meal-photo-actions label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+#mealPhotoPreview {
+  width: min(220px, 100%);
+  max-height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+#mealPhotoPreview[hidden], #removeMealPhoto[hidden] { display: none; }

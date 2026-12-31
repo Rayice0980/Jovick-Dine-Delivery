@@ -219,6 +219,20 @@
                   maxlength="1000"
                   placeholder="https://…"
               /></label>
+                <div class="wide-field meal-photo-options">
+                  <span>Or add a photo from your device</span>
+                  <div class="meal-photo-actions">
+                    <label class="btn btn-muted">Take photo
+                      <input id="menuCamera" type="file" accept="image/*" capture="environment" />
+                    </label>
+                    <label class="btn btn-muted">Choose file
+                      <input id="menuPhotoFile" type="file" accept="image/*" />
+                    </label>
+                    <button id="removeMealPhoto" type="button" class="btn btn-muted" hidden>Remove selected photo</button>
+                  </div>
+                  <img id="mealPhotoPreview" alt="Selected meal photo preview" hidden />
+                  <small id="mealPhotoNote" aria-live="polite">Choose an image up to 8 MB, or keep using a photo URL.</small>
+                </div>
               <label class="wide-field"
                 >Description<textarea
                   id="menuDescription"

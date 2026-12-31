@@ -23,6 +23,57 @@ document.addEventListener("DOMContentLoaded", async () => {
   let catalogueExpanded = false;
   let dailyExpanded = false;
   let editingDailyDish = null;
+  let selectedMealPhoto = null;
+  let mealPreviewUrl = null;
+  let uploadedMealPhotoUrl = "";
+  const photoPreview = document.getElementById("mealPhotoPreview");
+  const photoNote = document.getElementById("mealPhotoNote");
+  const removePhoto = document.getElementById("removeMealPhoto");
+  const photoInputs = [document.getElementById("menuCamera"), document.getElementById("menuPhotoFile")];
+  const photoUrlInput = document.getElementById("menuImage");
+
+  function clearSelectedPhoto() {
+    selectedMealPhoto = null;
+    uploadedMealPhotoUrl = "";
+    if (mealPreviewUrl) URL.revokeObjectURL(mealPreviewUrl);
+    mealPreviewUrl = null;
+    photoPreview.removeAttribute("src");
+    photoPreview.hidden = true;
+    removePhoto.hidden = true;
+    photoInputs.forEach((input) => { input.value = ""; });
+    photoNote.textContent = "Choose an image up to 8 MB, or keep using a photo URL.";
+  }
+
+  photoInputs.forEach((input) => input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    clearSelectedPhoto();
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      photoNote.textContent = "Choose a JPEG, PNG, WebP or AVIF image under 8 MB.";
+      return;
+    }
+    selectedMealPhoto = file;
+    mealPreviewUrl = URL.createObjectURL(file);
+    photoPreview.src = mealPreviewUrl;
+    photoPreview.hidden = false;
+    removePhoto.hidden = false;
+    photoNote.textContent = file.name + " will upload when you save the meal.";
+  }));
+  removePhoto.addEventListener("click", clearSelectedPhoto);
+  photoUrlInput.addEventListener("input", clearSelectedPhoto);
+
+  async function uploadMealPhoto() {
+    if (!selectedMealPhoto) return photoUrlInput.value.trim();
+    if (uploadedMealPhotoUrl) return uploadedMealPhotoUrl;
+    const extension = {"image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/avif":"avif"}[selectedMealPhoto.type];
+    const objectPath = restaurant.id + "/" + crypto.randomUUID() + "." + extension;
+    const storage = supabase.storage.from("meal-images");
+    const { error } = await storage.upload(objectPath, selectedMealPhoto, { contentType: selectedMealPhoto.type });
+    if (error) throw new Error("Photo upload failed. Please check meal photo storage or use a photo URL. " + error.message);
+    const { data } = storage.getPublicUrl(objectPath);
+    uploadedMealPhotoUrl = data.publicUrl;
+    return uploadedMealPhotoUrl;
+  }
 
   const money = (value) => "₦" + Number(value || 0).toLocaleString("en-NG");
   // menu_items currently permits only the categories used by the customer menu filters.
@@ -67,6 +118,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function resetMenuForm() {
     editingDailyDish = null;
+    clearSelectedPhoto();
     menuForm.reset();
     document.getElementById("menuType").disabled = false;
     document.getElementById("menuItemId").value = "";
@@ -402,6 +454,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const edit = safeElement("button", "", "Edit details");
         edit.type = "button";
         edit.addEventListener("click", () => {
+          clearSelectedPhoto();
           editingDailyDish = null;
           document.getElementById("menuType").disabled = false;
           document.getElementById("menuItemId").value = String(item.id);
@@ -800,6 +853,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const edit = safeElement("button", "btn btn-muted", "Edit meal details");
       edit.type = "button";
       edit.addEventListener("click", () => {
+        clearSelectedPhoto();
         editingDailyDish = { dish, availability, slug };
         document.getElementById("menuItemId").value = savedItem ? String(savedItem.id) : "";
         document.getElementById("menuName").value = savedItem?.name || dish.name;
@@ -1279,7 +1333,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const menu_type = document.getElementById("menuType").value;
     const price = Number(document.getElementById("menuPrice").value);
     const description = document.getElementById("menuDescription").value.trim();
-    const image_url = document.getElementById("menuImage").value.trim();
     const editingId = document.getElementById("menuItemId").value;
     if (!name || !Number.isSafeInteger(price) || price <= 0) {
       setMenuFeedback(
@@ -1291,6 +1344,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveMenuButton.disabled = true;
     setMenuFeedback(editingId ? "Saving menu changes…" : "Adding menu item…");
     try {
+      const image_url = await uploadMealPhoto();
       const payload = {
         name,
         category,
