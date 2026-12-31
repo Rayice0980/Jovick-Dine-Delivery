@@ -40,11 +40,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     ]);
     if (catalogueResponse.status === "rejected") throw catalogueResponse.reason;
     const catalogueResult = catalogueResponse.value;
-    const availabilityResult = availabilityResponse.status === "fulfilled"
+    let availabilityResult = availabilityResponse.status === "fulfilled"
       ? availabilityResponse.value
       : { data: null, error: availabilityResponse.reason || new Error("Availability request failed") };
     if (catalogueResult.error) throw catalogueResult.error;
     dishes = catalogueResult.data || [];
+    // The public menu is also used by the main menu page. Some deployments
+    // cannot return the availability table directly to the customer page.
+    // Use the public menu response as a fallback when it is available.
+    if (availabilityResult.error || !Array.isArray(availabilityResult.data) ||
+        availabilityResult.data.length === 0) {
+      const initialError = availabilityResult.error;
+      availabilityResult = { data: null, error: initialError || new Error("Availability could not be confirmed") };
+      try {
+        const publicMenu = await supabase.rpc("get_public_available_menu");
+        if (!publicMenu.error && Array.isArray(publicMenu.data)) {
+          const normalize = (name) => String(name || "").trim().toLowerCase();
+          const dishIds = new Map(dishes.map((dish) => [normalize(dish.name), dish.id]));
+          availabilityResult = {
+            data: publicMenu.data.flatMap((item) => {
+              const dishId = dishIds.get(normalize(item.name));
+              return dishId == null ? [] : [{ dish_id: dishId, price: item.price }];
+            }),
+            error: null,
+          };
+        }
+      } catch {
+        // Keep the original response if the public menu is also unavailable.
+      }
+    }
     availabilityKnown = !availabilityResult.error && Array.isArray(availabilityResult.data);
     if (!availabilityKnown) {
       showNote("Availability could not be checked. Please try again later.", true);
@@ -127,7 +151,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             "catalogue-live-status",
             "Available now · " +
               availability.count +
-              (availability.count === 1 ? " restaurant" : " restaurants"),
+              (availability.count === 1 ? " listing" : " listings"),
           ),
         );
         card.append(
@@ -141,7 +165,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         card.lastChild.href = "#foodGrid";
       } else {
         card.append(
-          el("span", "catalogue-unavailable-status", "Not available today"),
+          el("span", "catalogue-live-status", "Available for pre-order"),
         );
         const button = el("button", "btn", "Request pre-order");
         button.type = "button";

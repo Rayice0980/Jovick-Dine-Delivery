@@ -9,8 +9,20 @@
     />
     <title>Our Menu | Jovick Dine Delivery</title>
     <link rel="stylesheet" href="styles/foods.css" />
+    <link rel="stylesheet" href="styles/professional.css" />
+    <link rel="stylesheet" href="styles/editorial.css" />
+    <link rel="stylesheet" href="styles/menu-design.css" />
   </head>
   <body data-page="foods">
+    <svg class="menu-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="menu-all" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="10"/><path d="M5 8v12m-3-12v8c0 5 6 5 6 0V8M5 21v19m38-32c-5 5-5 12-5 17h5m0-17v32"/></symbol>
+      <symbol id="menu-rice" viewBox="0 0 48 48"><path d="M6 25h36c-2 11-9 16-18 16S8 36 6 25Zm3-4c3-7 9-11 15-11s12 4 15 11M16 20l3-3m5 3 3-3m4 4 3-2"/></symbol>
+      <symbol id="menu-swallow" viewBox="0 0 48 48"><path d="M7 30c0-8 8-17 17-20 9 3 17 12 17 20 0 6-8 10-17 10S7 36 7 30Zm7-3c3-5 7-9 11-11"/></symbol>
+      <symbol id="menu-soup" viewBox="0 0 48 48"><path d="M6 26h36c-3 10-9 15-18 15S9 36 6 26Zm8-5c-6-6 5-8 1-15m9 15c-6-6 5-8 1-15m8 15c-4-5 4-7 1-12"/></symbol>
+      <symbol id="menu-grill" viewBox="0 0 48 48"><path d="M8 40 40 8m-25 23-6-6 7-7 6 6m-2-4-6-6 7-7 6 6m-2 13 6 6 7-7-6-6m-2-1 6 6 6-6-6-6"/></symbol>
+      <symbol id="menu-everyday" viewBox="0 0 48 48"><path d="M7 26h34c-2 9-8 14-17 14S9 35 7 26Zm3-4h28M15 18c-3-4 3-5 1-10m8 10c-3-4 3-5 1-10m7 10c-3-4 3-5 1-10"/></symbol>
+      <symbol id="menu-sides" viewBox="0 0 48 48"><path d="M9 32c5-1 10-7 12-15 4 9-1 20-12 21Zm18-22c9 3 14 13 10 23-5-3-10-11-10-23ZM8 42h33"/></symbol>
+    </svg>
     <div id="siteHeader"></div>
     <main>
       <section class="page-hero">
@@ -39,27 +51,33 @@
               />
             </div>
           </div>
-          <div class="categories" style="margin-bottom: 28px">
-            <button class="category active" data-category="All">
-              <div class="category-icon">🍽️</div>
-              <strong>All dishes</strong></button
-            ><button class="category" data-category="Rice">
-              <div class="category-icon">🍚</div>
-              <strong>Rice</strong></button
-            ><button class="category" data-category="Swallow">
-              <div class="category-icon">🥣</div>
-              <strong>Swallow</strong></button
-            ><button class="category" data-category="Soups">
-              <div class="category-icon">🍲</div>
-              <strong>Soups</strong></button
-            ><button class="category" data-category="Grills">
-              <div class="category-icon">🍗</div>
-              <strong>Grills</strong></button
-            ><button class="category" data-category="Everyday">
-              <div class="category-icon">🍳</div>
-              <strong>Everyday</strong></button
-            ><button class="category" data-category="Sides">
-              <div class="category-icon">🍩</div>
+          <div class="categories menu-categories" role="group" aria-label="Filter dishes by category">
+            <button class="category active" data-category="All" aria-pressed="true">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-all"/></svg></span>
+              <strong>All dishes</strong>
+            </button>
+            <button class="category" data-category="Rice" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-rice"/></svg></span>
+              <strong>Rice</strong>
+            </button>
+            <button class="category" data-category="Swallow" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-swallow"/></svg></span>
+              <strong>Swallow</strong>
+            </button>
+            <button class="category" data-category="Soups" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-soup"/></svg></span>
+              <strong>Soups</strong>
+            </button>
+            <button class="category" data-category="Grills" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-grill"/></svg></span>
+              <strong>Grills</strong>
+            </button>
+            <button class="category" data-category="Everyday" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-everyday"/></svg></span>
+              <strong>Everyday</strong>
+            </button>
+            <button class="category" data-category="Sides" aria-pressed="false">
+              <span class="menu-category-icon"><svg aria-hidden="true"><use href="#menu-sides"/></svg></span>
               <strong>Sides</strong>
             </button>
           </div>

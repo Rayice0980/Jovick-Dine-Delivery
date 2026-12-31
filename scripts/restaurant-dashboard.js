@@ -122,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     menuForm.reset();
     document.getElementById("menuType").disabled = false;
     document.getElementById("menuItemId").value = "";
-    saveMenuButton.textContent = "Add menu item ↗";
+    saveMenuButton.textContent = "Add menu item ";
     cancelEditButton.hidden = true;
     setMenuFeedback("");
   }
@@ -466,7 +466,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           document.getElementById("menuImage").value = item.image_url || "";
           document.getElementById("menuDescription").value =
             item.description || "";
-          saveMenuButton.textContent = "Save menu changes ↗";
+          saveMenuButton.textContent = "Save menu changes ";
           cancelEditButton.hidden = false;
           setMenuFeedback("Editing " + item.name);
           menuForm.scrollIntoView({ behavior: "auto", block: "start" });
@@ -863,7 +863,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("menuPrice").value = String(availability.price);
         document.getElementById("menuImage").value = savedItem?.image_url ?? dish.image_url ?? "";
         document.getElementById("menuDescription").value = savedItem?.description ?? dish.description ?? "";
-        saveMenuButton.textContent = "Save meal details ↗";
+        saveMenuButton.textContent = "Save meal details ";
         cancelEditButton.hidden = false;
         setMenuFeedback("Editing daily meal: " + dish.name);
         menuForm.scrollIntoView({ behavior: "smooth", block: "start" });

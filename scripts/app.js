@@ -41,14 +41,14 @@ function header() {
       .join("") +
     '<a href="faq.html">FAQs</a><a href="index.html" data-signout-link hidden>Sign out</a></nav><div class="nav-actions"><button class="cart-btn" data-cart-open aria-label="Open shopping cart">Bag <span class="cart-count" id="cartCount">' +
     cart.reduce((s, i) => s + i.qty, 0) +
-    '</span></button><a class="profile-btn" href="login.html" data-profile-link aria-label="Open your account" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--ink)"><span aria-hidden="true">♙</span><span>Profile</span></a><a class="btn" href="foods.html">Order food ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></div></header>'
+    '</span></button><a class="profile-btn" href="login.html" data-profile-link aria-label="Open your account" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 12px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--ink)"><span>Profile</span></a><a class="btn" href="foods.html">Order food </a><button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">Menu</button></div></div></header>'
   );
 }
 function footer() {
   return (
-    '<footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="index.html"><span class="brand-mark">J</span><span>jovick dine<small>GOOD FOOD. GOOD MOOD.</small></span></a><p>Good food, thoughtfully made and delivered to your door. Proudly serving Abuja, one delicious meal at a time.</p><p>📍 Head office: Abuja, FCT, Nigeria</p></div><div><h3>Explore</h3><div class="footer-links"><a href="foods.html">Our menu</a><a href="about.html">Our story</a><a href="features.html">How it works</a><a href="faq.html">FAQs</a></div></div><div><h3>Need a hand?</h3><div class="footer-links"><a href="contact.html">Contact us</a><a href="login.html">Sign in</a><a href="signup.html">Create account</a><a href="contact.html">Delivery questions</a></div></div><div><h3>Made for Abuja</h3><p>From Wuse to Garki and beyond, we’re building a better way to enjoy your favourites.</p><p>Mon–Sat · 9:00am–9:00pm</p></div></div><div class="footer-bottom"><p>© ' +
+    '<footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="brand" href="index.html"><span class="brand-mark">J</span><span>jovick dine<small>GOOD FOOD. GOOD MOOD.</small></span></a><p>Good food, thoughtfully made and delivered to your door. Proudly serving Abuja, one delicious meal at a time.</p><p> Head office: Abuja, FCT, Nigeria</p></div><div><h3>Explore</h3><div class="footer-links"><a href="foods.html">Our menu</a><a href="about.html">Our story</a><a href="features.html">How it works</a><a href="faq.html">FAQs</a></div></div><div><h3>Need a hand?</h3><div class="footer-links"><a href="contact.html">Contact us</a><a href="login.html">Sign in</a><a href="signup.html">Create account</a><a href="contact.html">Delivery questions</a></div></div><div><h3>Made for Abuja</h3><p>From Wuse to Garki and beyond, we’re building a better way to enjoy your favourites.</p><p>Mon–Sat · 9:00am–9:00pm</p></div></div><div class="footer-bottom"><p> ' +
     new Date().getFullYear() +
-    " Jovick Dine Delivery. All rights reserved.</p><p>Made with care in Abuja, Nigeria 🇳🇬</p></div></div></footer>"
+    " Jovick Dine Delivery. All rights reserved.</p><p>Made with care in Abuja, Nigeria </p></div></div></footer>"
   );
 }
 function drawer() {
@@ -80,7 +80,7 @@ function foodCard(f) {
     f.id +
     '" aria-label="Add ' +
     f.name +
-    ' to bag">+</button></div></div></article>'
+    ' to bag"><span aria-hidden="true">+</span> Add to bag</button></div></div></article>'
   );
 }
 function renderFoodGrid(target, limit) {
@@ -184,7 +184,7 @@ function renderCart() {
     const empty = document.createElement("div");
     empty.className = "empty-cart";
     const icon = document.createElement("span");
-    icon.textContent = "🥡";
+    icon.textContent = "";
     const title = document.createElement("h3");
     title.textContent = "Your bag is taking a break";
     const copy = document.createElement("p");
@@ -260,7 +260,7 @@ function renderCart() {
   checkout.className = "btn";
   checkout.href = "checkout.html";
   checkout.style.width = "100%";
-  checkout.textContent = "Continue to checkout ↗";
+  checkout.textContent = "Continue to checkout ";
   root.append(help, checkout);
 }
 function openCart() {
@@ -282,7 +282,7 @@ function boot() {
         const notification = document.createElement("div");
         notification.className = "restaurant-notification";
         notification.innerHTML =
-          '<button type="button" class="restaurant-notification-button" id="restaurantNotificationButton" aria-label="Notifications" aria-expanded="false"><span aria-hidden="true">🔔</span><span class="restaurant-notification-dot" id="restaurantNotificationDot" hidden></span></button><div class="restaurant-notification-dropdown" id="restaurantNotificationDropdown" hidden><div class="restaurant-notification-heading">Recent activity</div><div id="restaurantNotificationItems"><p class="restaurant-notification-empty">No recent orders or pre-orders.</p></div></div>';
+          '<button type="button" class="restaurant-notification-button" id="restaurantNotificationButton" aria-label="Notifications" aria-expanded="false"><span aria-hidden="true">Notifications</span><span class="restaurant-notification-dot" id="restaurantNotificationDot" hidden></span></button><div class="restaurant-notification-dropdown" id="restaurantNotificationDropdown" hidden><div class="restaurant-notification-heading">Recent activity</div><div id="restaurantNotificationItems"><p class="restaurant-notification-empty">No recent orders or pre-orders.</p></div></div>';
         bagButton.replaceWith(notification);
       }
     }
@@ -298,7 +298,7 @@ function boot() {
     document
       .getElementById("menuToggle")
       .setAttribute("aria-expanded", String(open));
-    document.getElementById("menuToggle").textContent = open ? "✕" : "☰";
+    document.getElementById("menuToggle").textContent = open ? "✕" : "Menu";
   });
   document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
@@ -315,7 +315,11 @@ function boot() {
       activeCategory = cat.dataset.category;
       document
         .querySelectorAll("[data-category]")
-        .forEach((b) => b.classList.toggle("active", b === cat));
+        .forEach((b) => {
+          b.classList.toggle("active", b === cat);
+          if (b.hasAttribute("aria-pressed"))
+            b.setAttribute("aria-pressed", String(b === cat));
+        });
       renderFoodGrid("foodGrid");
     }
   });

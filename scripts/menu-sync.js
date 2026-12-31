@@ -1,7 +1,12 @@
 import { supabase, supabaseConfigured } from "./supabase-client.js";
 
+let refreshInProgress = false;
+let lastRefreshAt = 0;
 async function refreshMenuAndAcceptedPreorders() {
   if (!supabaseConfigured || !supabase) return;
+  if (refreshInProgress || Date.now() - lastRefreshAt < 10000) return;
+  refreshInProgress = true;
+  lastRefreshAt = Date.now();
   try {
     const { data: menuData, error: menuError } = await supabase.rpc(
       "get_public_available_menu",
@@ -99,10 +104,16 @@ async function refreshMenuAndAcceptedPreorders() {
     }
   } catch (error) {
     console.error("Menu or accepted pre-orders could not be refreshed.", error);
+  } finally {
+    refreshInProgress = false;
   }
 }
 
-window.addEventListener("load", refreshMenuAndAcceptedPreorders);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", refreshMenuAndAcceptedPreorders, { once: true });
+} else {
+  refreshMenuAndAcceptedPreorders();
+}
 window.addEventListener("focus", refreshMenuAndAcceptedPreorders);
 window.setInterval(() => {
   if (document.visibilityState === "visible") refreshMenuAndAcceptedPreorders();

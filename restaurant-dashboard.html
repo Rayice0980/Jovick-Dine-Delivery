@@ -11,6 +11,8 @@
     <title>Restaurant Dashboard | Jovick Dine Delivery</title>
     <link rel="stylesheet" href="styles/login.css" />
     <link rel="stylesheet" href="styles/restaurant-dashboard.css" />
+    <link rel="stylesheet" href="styles/professional.css" />
+    <link rel="stylesheet" href="styles/editorial.css" />
   </head>
   <body data-page="restaurant-dashboard">
     <div id="siteHeader"></div>
@@ -25,7 +27,7 @@
               place.
             </p>
           </div>
-          <div class="hero-emoji" aria-hidden="true">🍽️</div>
+          <div class="hero-emoji" aria-hidden="true"></div>
         </div>
       </section>
       <section class="restaurant-container restaurant-workspace">
@@ -60,7 +62,7 @@
                 dish you can prepare today. Untick dishes that are sold out.
               </p>
             </div>
-            <span class="panel-emoji" aria-hidden="true">☑️</span>
+            <span class="panel-emoji" aria-hidden="true"></span>
           </div>
           <div class="catalogue-tools">
             <input
@@ -116,7 +118,7 @@
                   below. You can also mark a dish available or finished.
               </p>
             </div>
-            <span class="panel-emoji" aria-hidden="true">🟢</span>
+            <span class="panel-emoji" aria-hidden="true"></span>
           </div>
           <div class="list-tools">
             <input
@@ -174,7 +176,7 @@
                 you no longer sell.
               </p>
             </div>
-            <span class="panel-emoji" aria-hidden="true">🥘</span>
+            <span class="panel-emoji" aria-hidden="true"></span>
           </div>
           <form id="menuForm" class="menu-form">
             <input type="hidden" id="menuItemId" />
@@ -230,7 +232,7 @@
                     </label>
                     <button id="removeMealPhoto" type="button" class="btn btn-muted" hidden>Remove selected photo</button>
                   </div>
-                  <img id="mealPhotoPreview" alt="Selected meal photo preview" hidden />
+                  <img loading="lazy" decoding="async" id="mealPhotoPreview" alt="Selected meal photo preview" hidden />
                   <small id="mealPhotoNote" aria-live="polite">Choose an image up to 8 MB, or keep using a photo URL.</small>
                 </div>
               <label class="wide-field"
@@ -253,7 +255,7 @@
                 >
                   Cancel edit</button
                 ><button type="submit" class="btn" id="saveMenuButton">
-                  Add menu item ↗
+                  Add menu item
                 </button>
               </div>
             </div>
@@ -287,7 +289,7 @@
                 only your restaurant's dishes.
               </p>
             </div>
-            <span class="panel-emoji" aria-hidden="true">🧾</span>
+            <span class="panel-emoji" aria-hidden="true"></span>
           </div>
           <div
             id="restaurantOrders"

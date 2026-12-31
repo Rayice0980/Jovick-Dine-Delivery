@@ -1,0 +1,35 @@
+/* Shared finishing rules for the customer and workspace pages. */
+[hidden] { display: none !important; }
+.category-icon, .account-type-icon:empty, .panel-emoji:empty,
+.trust-item span:empty, .hero-proof .avatars { display: none; }
+.category {
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.category strong { font-size: 14px; font-weight: 650; }
+.category small { display: block; margin-top: 3px; font-size: 12px; }
+.category:hover, .category.active { transform: none; }
+.category.active { background: #edf4ee; }
+.trust-item { color: #59665c; font-size: 13px; font-weight: 600; }
+.hero-proof .stars { display: none; }
+.hero-proof br { display: none; }
+.float-card, .delivery-tag { border-radius: 10px; box-shadow: 0 4px 16px #20251f12; }
+.promo { grid-template-columns: 1fr; }
+.feature-card, .step, .food-card { border-radius: 12px; }
+.food-card { box-shadow: none; }
+.site-header { backdrop-filter: none; }
+.account-type-card { gap: 10px; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #236b45;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

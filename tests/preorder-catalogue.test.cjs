@@ -21,7 +21,7 @@ class Element {
   addEventListener() {}
 }
 
-async function renderCatalogue(availabilityResult) {
+async function renderCatalogue(availabilityResult, publicMenuResult) {
   const elements = Object.fromEntries(
     ["preorderDishCatalogue", "preorderCatalogueNote", "preorderCatalogueCount",
       "viewAllPreorderDishes"].map((id) => [id, new Element("div")]),
@@ -33,6 +33,9 @@ async function renderCatalogue(availabilityResult) {
     addEventListener: (event, callback) => { if (event === "DOMContentLoaded") onReady = callback; },
   };
   const supabase = {
+    async rpc() {
+      return publicMenuResult || { data: null, error: { message: "Unavailable" } };
+    },
     from(table) {
       const result = table === "dish_catalog"
         ? { data: [{ id: 1, name: "Jollof Rice", category: "Rice", description: "Rice dish" }], error: null }
@@ -70,9 +73,31 @@ test("keeps dishes visible without offering preorders when availability fails", 
 });
 
 test("offers a preorder when availability is known and empty", async () => {
-  const elements = await renderCatalogue({ data: [], error: null });
+  const elements = await renderCatalogue(
+    { data: [], error: null }, { data: [], error: null },
+  );
   const card = elements.preorderDishCatalogue.children[0];
   assert.ok(card.children.some((child) => child.tag === "button" && child.textContent === "Request pre-order"));
+});
+
+test("uses the public menu when the direct availability list is empty", async () => {
+  const elements = await renderCatalogue(
+    { data: [], error: null },
+    { data: [{ name: "Jollof Rice", price: 3200 }], error: null },
+  );
+  const card = elements.preorderDishCatalogue.children[0];
+  assert.ok(card.children.some((child) => child.textContent.includes("Available now")));
+  assert.ok(!card.children.some((child) => child.tag === "button"));
+});
+
+test("uses the public menu when direct availability is unavailable", async () => {
+  const elements = await renderCatalogue(
+    { data: null, error: { message: "Request failed" } },
+    { data: [{ name: "Jollof Rice", price: 3200 }], error: null },
+  );
+  const card = elements.preorderDishCatalogue.children[0];
+  assert.ok(card.children.some((child) => child.textContent.includes("Available now")));
+  assert.ok(card.children.some((child) => child.textContent.includes("₦3,200")));
 });
 
 test("keeps the catalogue when the availability request rejects", async () => {

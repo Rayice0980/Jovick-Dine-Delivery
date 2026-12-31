@@ -1,0 +1,130 @@
+/* Menu page */
+.menu-symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+body[data-page="foods"] .page-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(42px, 6vw, 88px) 0;
+  background: radial-gradient(ellipse at 50% 0%, #f9e7ce, #e7c9aa);
+  border-radius: 0 0 60px 60px;
+}
+body[data-page="foods"] .page-hero::before,
+body[data-page="foods"] .page-hero::after {
+  content: "";
+  position: absolute;
+  width: clamp(110px, 20vw, 310px);
+  aspect-ratio: 1;
+  border: 1px solid #a46b4b55;
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px #a46b4b15, 0 0 0 28px #a46b4b13, 0 0 0 42px #a46b4b10;
+  pointer-events: none;
+  top: 5%;
+}
+body[data-page="foods"] .page-hero::before { left: -8%; }
+body[data-page="foods"] .page-hero::after { right: -8%; }
+body[data-page="foods"] .page-hero .container { position: relative; z-index: 1; }
+body[data-page="foods"] .page-hero h1 {
+  color: #51271f;
+  font-size: clamp(54px, 7vw, 104px);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  margin: 14px 0;
+}
+body[data-page="foods"] .page-hero p { margin: 0 auto; color: #644638; font-size: clamp(16px, 1.5vw, 20px); }
+body[data-page="foods"] .page-content .section-head h2 {
+  font-size: clamp(30px, 3.5vw, 50px) !important;
+  color: #51271f;
+}
+body[data-page="foods"] .page-content .field { width: min(440px, 100%); text-align: center; }
+body[data-page="foods"] .page-content .field input {
+  border: 1px solid #bb967a;
+  border-radius: 30px;
+  padding: 13px 20px;
+  background: #fff8ed;
+  text-align: center;
+}
+body[data-page="foods"] .menu-categories {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(8px, 1.3vw, 20px);
+  margin: 32px 0 !important;
+  padding: 0;
+  overflow: visible;
+}
+body[data-page="foods"] .menu-categories .category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 150px);
+  aspect-ratio: 1;
+  justify-self: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  text-align: center;
+  background: #fff8ed;
+  color: #743c31;
+  border: 1px solid #d8c1ae;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px #5030250d;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.menu-category-icon {
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 4vw, 58px);
+  height: clamp(32px, 4vw, 58px);
+}
+.menu-category-icon svg {
+  width: 68%;
+  height: 68%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-page="foods"] .menu-categories .category strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(14px, 1.4vw, 21px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+body[data-page="foods"] .menu-categories .category:hover { transform: translateY(-4px); }
+body[data-page="foods"] .menu-categories .category.active {
+  background: #743c31;
+  color: #fff2df;
+  border-color: #743c31;
+  box-shadow: 0 3px 10px #50302525;
+}
+body[data-page="foods"] .menu-categories .category.active .menu-category-icon { background: #fff2df18; }
+body[data-page="foods"] .food-card { border-radius: 28px 28px 14px 14px; }
+body[data-page="foods"] .food-body { text-align: center; }
+body[data-page="foods"] .food-title-row { flex-direction: column; align-items: center; gap: 5px; }
+body[data-page="foods"] .food-title-row h3 { font-size: clamp(23px, 2.2vw, 32px); }
+body[data-page="foods"] .food-bottom { justify-content: center; flex-wrap: wrap; gap: 14px; }
+body[data-page="foods"] .add-btn {
+  width: auto;
+  height: auto;
+  border-radius: 30px;
+  padding: 10px 17px;
+  font: 700 14px system-ui, sans-serif;
+  background: #743c31;
+  color: #fff8ed;
+  cursor: pointer;
+}
+body[data-page="foods"] .add-btn span { font-size: 19px; vertical-align: -1px; }
+@media (max-width: 900px) {
+  body[data-page="foods"] .menu-categories { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  body[data-page="foods"] .menu-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body[data-page="foods"] .menu-categories .category { gap: 4px; padding: 5px; }
+  body[data-page="foods"] .page-hero::before, body[data-page="foods"] .page-hero::after { opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="foods"] .menu-categories .category { transition: none; }
+}

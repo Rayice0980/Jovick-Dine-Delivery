@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         empty.className = "orders-empty";
         const icon = document.createElement("div");
         icon.className = "empty-illustration";
-        icon.textContent = "🥡";
+        icon.textContent = "";
         const title = document.createElement("h3");
         title.textContent = "Your table is waiting";
         const copy = document.createElement("p");
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const link = document.createElement("a");
         link.className = "btn";
         link.href = "foods.html";
-        link.textContent = "Explore the menu ↗";
+        link.textContent = "Explore the menu ";
         empty.append(icon, title, copy, link);
         container.append(empty);
         return;
