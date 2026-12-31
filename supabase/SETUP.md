@@ -32,7 +32,7 @@ The browser cannot choose its own database permissions. The profile's account ty
 In the Supabase Dashboard for Jovick Dine Delivery, open Authentication → URL Configuration:
 
 - Set the Site URL to your actual deployed website URL.
-- Add your local Live Server URL (for example, http://127.0.0.1:5500/**) and the deployed site's login page URL to Redirect URLs.
+- Add your local Live Server URL (http://127.0.0.1:5501/** for the repository's VS Code settings) and the deployed site's login page URL to Redirect URLs.
 - Keep email confirmation enabled for real customer accounts.
 
 These dashboard URL settings require a manual check; they have not been changed automatically. The signup page sends confirmation links to login.html. Test using the deployed website or VS Code Live Server; opening the HTML files directly with a file:// URL is not supported for Supabase Auth.

@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const resetMode =
     new URLSearchParams(window.location.search).get("reset") === "1";
 
+  if (accountType && new URLSearchParams(window.location.search).get("next") === "restaurant") {
+    accountType.value = "restaurant";
+  }
+
   function showMessage(message, isError) {
     if (!formNote) return;
     formNote.textContent = message;

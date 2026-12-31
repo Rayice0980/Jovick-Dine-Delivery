@@ -20,6 +20,10 @@ document.addEventListener("DOMContentLoaded", function () {
     formNote.classList.toggle("is-success", !isError);
   }
 
+  if (!supabaseConfigured || !supabase) {
+    showMessage("Account registration is currently unavailable. Please try again later.", true);
+  }
+
   function updateAccountFields() {
     const selectedType = document.querySelector(
       'input[name="accountType"]:checked',

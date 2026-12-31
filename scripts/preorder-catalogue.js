@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!root || !supabaseConfigured || !supabase) return;
   let dishes = [];
   let availableByDish = new Map();
+  let availabilityKnown = false;
   let showAllDishes = false;
   const count = document.getElementById("preorderCatalogueCount");
   const viewAllButton = document.getElementById("viewAllPreorderDishes");
@@ -25,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   try {
-    const [catalogueResult, availabilityResult] = await Promise.all([
+    const [catalogueResponse, availabilityResponse] = await Promise.allSettled([
       supabase
         .from("dish_catalog")
         .select("id,name,category,description")
@@ -37,10 +38,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         .select("dish_id,price,restaurant_id")
         .eq("is_available", true),
     ]);
+    if (catalogueResponse.status === "rejected") throw catalogueResponse.reason;
+    const catalogueResult = catalogueResponse.value;
+    const availabilityResult = availabilityResponse.status === "fulfilled"
+      ? availabilityResponse.value
+      : { data: null, error: availabilityResponse.reason || new Error("Availability request failed") };
     if (catalogueResult.error) throw catalogueResult.error;
-    if (availabilityResult.error) throw availabilityResult.error;
     dishes = catalogueResult.data || [];
-    (availabilityResult.data || []).forEach((row) => {
+    availabilityKnown = !availabilityResult.error && Array.isArray(availabilityResult.data);
+    if (!availabilityKnown) {
+      showNote("Availability could not be checked. Please try again later.", true);
+    }
+    (availabilityKnown ? availabilityResult.data : []).forEach((row) => {
       const key = Number(row.dish_id);
       const current = availableByDish.get(key) || { count: 0, prices: [] };
       current.count += 1;
@@ -109,7 +118,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
       if (dish.description)
         card.append(el("p", "preorder-dish-description", dish.description));
-      if (availability?.count) {
+      if (!availabilityKnown) {
+        card.append(el("span", "catalogue-unavailable-status", "Availability could not be checked"));
+      } else if (availability?.count) {
         card.append(
           el(
             "span",
