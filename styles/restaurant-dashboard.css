@@ -592,6 +592,7 @@ body[data-page="restaurant-dashboard"] {
 }
 .daily-availability-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -602,6 +603,7 @@ body[data-page="restaurant-dashboard"] {
 }
 .daily-availability-details {
   display: grid;
+  flex: 1 1 160px;
   gap: 5px;
   min-width: 0;
 }

@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let menuExpanded = false;
   let catalogueExpanded = false;
   let dailyExpanded = false;
+  let editingDailyDish = null;
 
   const money = (value) => "₦" + Number(value || 0).toLocaleString("en-NG");
   // menu_items currently permits only the categories used by the customer menu filters.
@@ -65,7 +66,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     return node;
   }
   function resetMenuForm() {
+    editingDailyDish = null;
     menuForm.reset();
+    document.getElementById("menuType").disabled = false;
     document.getElementById("menuItemId").value = "";
     saveMenuButton.textContent = "Add menu item ↗";
     cancelEditButton.hidden = true;
@@ -399,6 +402,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const edit = safeElement("button", "", "Edit details");
         edit.type = "button";
         edit.addEventListener("click", () => {
+          editingDailyDish = null;
+          document.getElementById("menuType").disabled = false;
           document.getElementById("menuItemId").value = String(item.id);
           document.getElementById("menuName").value = item.name;
           document.getElementById("menuCategory").value = item.category;
@@ -771,6 +776,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     visibleDailyDishes.forEach(({ availability, dish }) => {
+      const slug = "catalog-" + dish.id + "-" + restaurant.id;
+      const savedItem = menuItems.find((item) => item.slug === slug);
       const card = safeElement(
         "article",
         "daily-availability-card" +
@@ -778,7 +785,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       );
       const details = safeElement("div", "daily-availability-details");
       details.append(
-        safeElement("strong", "", dish.name),
+        safeElement("strong", "", savedItem?.name || dish.name),
         safeElement(
           "small",
           "",
@@ -790,6 +797,23 @@ document.addEventListener("DOMContentLoaded", async () => {
           availability.is_available ? "Available today" : "Finished for today",
         ),
       );
+      const edit = safeElement("button", "btn btn-muted", "Edit meal details");
+      edit.type = "button";
+      edit.addEventListener("click", () => {
+        editingDailyDish = { dish, availability, slug };
+        document.getElementById("menuItemId").value = savedItem ? String(savedItem.id) : "";
+        document.getElementById("menuName").value = savedItem?.name || dish.name;
+        document.getElementById("menuCategory").value = savedItem?.category || menuCategoryForDish(dish.category);
+        document.getElementById("menuType").value = "everyday";
+        document.getElementById("menuType").disabled = true;
+        document.getElementById("menuPrice").value = String(availability.price);
+        document.getElementById("menuImage").value = savedItem?.image_url ?? dish.image_url ?? "";
+        document.getElementById("menuDescription").value = savedItem?.description ?? dish.description ?? "";
+        saveMenuButton.textContent = "Save meal details ↗";
+        cancelEditButton.hidden = false;
+        setMenuFeedback("Editing daily meal: " + dish.name);
+        menuForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       const toggle = safeElement(
         "button",
         "btn " + (availability.is_available ? "btn-muted" : ""),
@@ -817,11 +841,11 @@ document.addEventListener("DOMContentLoaded", async () => {
           const { error: menuError } = await supabase.from("menu_items").upsert(
             {
               slug,
-              name: dish.name,
-              category: menuCategoryForDish(dish.category),
+              name: savedItem?.name || dish.name,
+              category: savedItem?.category || menuCategoryForDish(dish.category),
               price: Number(availability.price),
-              description: dish.description || "",
-              image_url: dish.image_url || "",
+              description: savedItem?.description ?? dish.description ?? "",
+              image_url: savedItem?.image_url ?? dish.image_url ?? "",
               restaurant_id: restaurant.id,
               menu_type: "everyday",
               tag: "Everyday favourite",
@@ -851,7 +875,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             : "Mark available";
         }
       });
-      card.append(details, toggle);
+      card.append(details, edit, toggle);
       root.append(card);
     });
   }
@@ -1276,7 +1300,26 @@ document.addEventListener("DOMContentLoaded", async () => {
         image_url,
         restaurant_id: restaurant.id,
       };
-      if (editingId) {
+      if (editingDailyDish) {
+        const { dish, availability, slug } = editingDailyDish;
+        const { error: menuError } = await supabase.from("menu_items").upsert(
+          {
+            ...payload,
+            slug,
+            tag: "Everyday favourite",
+            sort_order: Number(dish.sort_order || 0),
+            is_available: availability.is_available,
+          },
+          { onConflict: "slug" },
+        );
+        if (menuError) throw menuError;
+        const { error: availabilityError } = await supabase
+          .from("restaurant_dish_availability")
+          .update({ price, updated_at: new Date().toISOString() })
+          .eq("restaurant_id", restaurant.id)
+          .eq("dish_id", dish.id);
+        if (availabilityError) throw availabilityError;
+      } else if (editingId) {
         const { error } = await supabase
           .from("menu_items")
           .update(payload)
@@ -1299,9 +1342,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         const { error } = await supabase.from("menu_items").insert(payload);
         if (error) throw error;
       }
+      const wasDailyEdit = Boolean(editingDailyDish);
       resetMenuForm();
-      setMenuFeedback(editingId ? "Menu item updated." : "Menu item added.");
+      setMenuFeedback(wasDailyEdit || editingId ? "Meal details updated." : "Menu item added.");
       await loadMenu();
+      if (wasDailyEdit) await loadSharedCatalogue();
     } catch (error) {
       setMenuFeedback(error.message || "Could not save this menu item.", true);
     } finally {
