@@ -279,3 +279,53 @@ body[data-page="foods"] .field { text-align: left; }
   .category-emblem svg { width: 27px; height: 27px; }
   body[data-page="home"] .category img { height: 125px; }
 }
+
+/* Keyboard navigation and compact screens */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #fff8ed;
+  color: #51271f;
+  border: 2px solid #743c31;
+  border-radius: 8px;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: translateY(0); }
+.compact-profile-link { display: none; }
+main:focus { outline: none; }
+@media (max-width: 700px) {
+  .site-header .nav { gap: 8px; height: 68px; min-height: 68px; }
+  .site-header .brand { flex: 0 0 auto; gap: 7px; font-size: 18px; white-space: nowrap; }
+  .site-header .brand small { display: none; }
+  .site-header .brand-mark { width: 34px; height: 34px; flex: 0 0 34px; }
+  .site-header .nav-actions { gap: 6px; }
+  .site-header .cart-btn, .site-header .menu-toggle {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .site-header .menu-toggle { font-size: 14px; padding: 8px 12px; }
+  .site-header .profile-btn { min-height: 44px; }
+}
+@media (max-width: 400px) {
+  .site-header .profile-btn { display: none !important; }
+  .site-header .nav-links .compact-profile-link { display: block; }
+}
+
+@media (max-width: 700px) {
+  .field input:not([type="checkbox"]):not([type="radio"]),
+  .field select, .field textarea,
+  .menu-fields input:not([type="file"]), .menu-fields select, .menu-fields textarea,
+  .catalogue-tools input, .catalogue-tools select, .list-tools input {
+    font-size: 16px;
+  }
+  .restaurant-workspace .btn, .restaurant-workspace .list-toggle,
+  .restaurant-workspace .meal-photo-actions label {
+    min-height: 44px;
+  }
+  .restaurant-workspace .menu-fields > *, .restaurant-workspace .list-tools > * {
+    min-width: 0;
+  }
+}

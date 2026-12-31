@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#51271f">
+  <title>Jovick Rider</title>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="../styles/fleet.css">
+</head>
+<body data-rider-page="rider">
+  <header class="fleet-header"><a class="fleet-brand" href="index.html">Jovick <span>Rider</span></a>
+    <nav aria-label="Rider navigation"><a href="index.html" aria-current="page">My shift</a><a href="../dispatch.html" target="_blank" rel="noopener">Company desk</a></nav>
+  </header>
+  <main class="fleet-main rider-main"><p class="fleet-eyebrow">Delivery workspace</p><h1>My shift</h1>
+    <p class="fleet-intro">Receive jobs, navigate to pickup, contact customers and confirm delivery.</p>
+    <p class="demo-note">Sign in to apply or manage your shift. Location sharing requires permission and works while this page is active.</p>
+    <div id="riderWorkspace"></div><p id="riderMessage" class="fleet-message" role="status"></p>
+  </main>
+  <script type="module" src="../scripts/rider-live.mjs"></script>
+</body>
+</html>

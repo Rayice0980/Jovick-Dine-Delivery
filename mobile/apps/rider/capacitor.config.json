@@ -1,0 +1,8 @@
+{
+  "appId": "com.jovick.rider",
+  "appName": "Jovick Rider",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  }
+}

@@ -1,0 +1,64 @@
+:root {
+  --ink: #302621;
+  --wine: #743c31;
+  --dark: #51271f;
+  --gold: #e9bd83;
+  --paper: #fff9ef;
+  --line: #dfcbb7;
+  --muted: #6d5a4d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6efe4; color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+a { color: inherit; }
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #a75432; outline-offset: 3px; }
+.fleet-header {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px 24px; padding: 15px max(20px, calc((100% - 1120px) / 2));
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.fleet-brand { font: 700 24px Georgia, serif; text-decoration: none; white-space: nowrap; color: var(--dark); }
+.fleet-brand span { color: var(--wine); font-style: italic; font-weight: 400; }
+.fleet-header nav { display: flex; gap: 5px; flex-wrap: wrap; }
+.fleet-header nav a { padding: 10px 13px; text-decoration: none; border-radius: 30px; font-size: 14px; font-weight: 650; }
+.fleet-header nav a[aria-current] { background: var(--dark); color: var(--paper); }
+.fleet-header nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fleet-main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: clamp(28px, 5vw, 70px) 0 70px; }
+.fleet-eyebrow { margin: 0 0 10px; color: var(--wine); text-transform: uppercase; font-size: 12px; font-weight: 750; letter-spacing: .16em; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { color: var(--dark); }
+h1 { font: 600 clamp(42px, 6vw, 76px)/1.06 Georgia, serif; letter-spacing: -.055em; }
+.fleet-intro { margin-top: 12px; color: var(--muted); font-size: clamp(16px, 2vw, 20px); }
+.demo-note { display: inline-block; margin: 18px 0 24px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: #f1e1cf; font-size: 14px; }
+#riderWorkspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.fleet-panel { min-width: 0; padding: clamp(18px, 2.6vw, 30px); background: var(--paper); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 24px #5030250c; }
+.fleet-panel h2 { font: 600 clamp(25px, 3vw, 36px)/1.15 Georgia, serif; letter-spacing: -.04em; }
+.panel-copy, .fleet-empty { margin-top: 8px; color: var(--muted); font-size: 15px; }
+.fleet-row { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fbf2e5; overflow-wrap: anywhere; }
+.row-info h3 { font: 600 21px/1.2 Georgia, serif; }
+.row-info p { margin-top: 5px; color: var(--muted); font-size: 14px; }
+.fleet-status { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 20px; background: #e9d5bd; color: var(--dark); font-size: 12px; text-transform: capitalize; font-weight: 700; }
+.row-actions, .fleet-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: end; }
+.fleet-form { padding-top: 14px; border-top: 1px solid var(--line); }
+.fleet-field { display: grid; flex: 1 1 130px; gap: 5px; min-width: 0; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--dark); }
+.fleet-field input, .fleet-field select { width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid #bc9d84; background: #fffdf8; border-radius: 9px; color: var(--ink); font-size: 16px; }
+.fleet-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid var(--wine); border-radius: 24px; background: var(--wine); color: #fff9ef; font-weight: 700; cursor: pointer; text-decoration: none; }
+.fleet-button:hover { background: var(--dark); }
+.fleet-button.secondary { background: transparent; color: var(--wine); }
+.fleet-button.secondary:hover { background: #efdfca; }
+.fleet-panel > .fleet-button { margin-top: 12px; }
+.fleet-message:not(:empty) { position: sticky; bottom: 12px; margin-top: 18px; padding: 12px 18px; background: var(--dark); color: white; border-radius: 12px; box-shadow: 0 5px 20px #30262130; }
+.fleet-message.error:not(:empty) { background: #813b2e; }
+.rider-main { max-width: 760px; }
+.rider-main #riderWorkspace { grid-template-columns: 1fr; }
+@media (max-width: 720px) {
+  .fleet-header { padding: 12px 16px; gap: 7px; }
+  .fleet-header nav { width: 100%; gap: 3px; }
+  .fleet-header nav a { padding: 8px 10px; }
+  .fleet-main { width: calc(100% - 28px); padding-top: 24px; }
+  #riderWorkspace { grid-template-columns: 1fr; gap: 14px; }
+  .fleet-form { display: grid; grid-template-columns: 1fr; }
+  .fleet-form .fleet-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

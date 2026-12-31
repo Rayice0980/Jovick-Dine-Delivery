@@ -263,19 +263,42 @@ function renderCart() {
   checkout.textContent = "Continue to checkout ";
   root.append(help, checkout);
 }
+let cartTrigger = null;
 function openCart() {
-  document.getElementById("cartDrawer")?.classList.add("open");
+  const drawer = document.getElementById("cartDrawer");
+  if (!drawer) return;
+  cartTrigger = document.activeElement;
+  drawer.classList.add("open");
   document.body.style.overflow = "hidden";
   renderCart();
+  drawer.querySelector("[data-cart-close]")?.focus();
 }
 function closeCart() {
-  document.getElementById("cartDrawer")?.classList.remove("open");
+  const drawer = document.getElementById("cartDrawer");
+  if (!drawer?.classList.contains("open")) return;
+  drawer.classList.remove("open");
   document.body.style.overflow = "";
+  if (cartTrigger?.isConnected) cartTrigger.focus();
+  cartTrigger = null;
 }
 function boot() {
   const root = document.getElementById("siteHeader");
   if (root) {
     root.innerHTML = header();
+    const main = document.querySelector("main");
+    if (main) {
+      if (!main.id) main.id = "main-content";
+      main.tabIndex = -1;
+      const skip = document.createElement("a");
+      skip.className = "skip-link";
+      skip.href = "#" + main.id;
+      skip.textContent = "Skip to main content";
+      root.prepend(skip);
+    }
+    root.querySelector("#menuToggle")?.setAttribute("aria-controls", "navLinks");
+    const navigation = root.querySelector("#navLinks");
+    navigation?.setAttribute("aria-label", "Main navigation");
+    navigation?.insertAdjacentHTML("beforeend", '<a class="compact-profile-link" href="login.html" data-profile-link>Profile</a>');
     if (page === "restaurant-dashboard") {
       const bagButton = root.querySelector("[data-cart-open]");
       if (bagButton) {
@@ -324,7 +347,25 @@ function boot() {
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeCart();
+    const drawer = document.getElementById("cartDrawer");
+    if (!drawer?.classList.contains("open")) return;
+    if (e.key === "Escape") {
+      closeCart();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const controls = [...drawer.querySelectorAll("button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])")]
+      .filter((element) => element.getClientRects().length);
+    if (!controls.length) return;
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   });
   const search = document.getElementById("foodSearch");
   search?.addEventListener("input", (e) => {
@@ -380,3 +421,36 @@ window.jovickSetMenu = function (items) {
 };
 
 document.addEventListener("DOMContentLoaded", boot);
+// The buyer and restaurant shells share the public app service worker.
+if ("serviceWorker" in navigator && window.isSecureContext && !window.Capacitor?.isNativePlatform?.()) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./app-sw.js").catch(() => {});
+  });
+}
+let jovickInstallPrompt;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  jovickInstallPrompt = event;
+});
+window.addEventListener("DOMContentLoaded", () => {
+  const page = document.body.dataset.page;
+  if (window.Capacitor?.isNativePlatform?.()) return;
+  if (!["home", "dashboard", "restaurant-dashboard"].includes(page)) return;
+  const main = document.querySelector("main");
+  if (!main) return;
+  const section = document.createElement("section");
+  section.className = "container app-install-section";
+  const button = document.createElement("button");
+  button.type = "button"; button.className = "btn"; button.textContent = "Install Jovick app";
+  const note = document.createElement("p");
+  note.className = "form-note"; note.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    if (jovickInstallPrompt) {
+      await jovickInstallPrompt.prompt();
+      jovickInstallPrompt = null;
+    } else {
+      note.textContent = "On iPhone, open Share and choose Add to Home Screen. On Android, use the browser menu and choose Install app.";
+    }
+  });
+  section.append(button, note); main.append(section);
+});

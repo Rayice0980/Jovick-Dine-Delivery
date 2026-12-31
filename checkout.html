@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="manifest" href="buyer.webmanifest" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
@@ -75,9 +76,10 @@
             </div>
             <div class="form-grid">
               <div class="field">
-                <label for="checkoutArea">Area in Abuja</label
-                ><select id="checkoutArea" name="area" required>
-                  <option value="">Choose your area</option>
+                <label for="checkoutArea">Area in Abuja</label>
+                <input id="checkoutArea" name="area" list="deliveryAreas"
+                  placeholder="Choose or enter your area" maxlength="100" required />
+                <datalist id="deliveryAreas">
                   <option>Wuse</option>
                   <option>Garki</option>
                   <option>Maitama</option>
@@ -85,8 +87,7 @@
                   <option>Gwarinpa</option>
                   <option>Jabi</option>
                   <option>Utako</option>
-                  <option>Other FCT area</option>
-                </select>
+                </datalist>
               </div>
               <div class="field">
                 <label for="checkoutPayment">Preferred payment</label
@@ -134,13 +135,16 @@
               </p>
             </div>
             <div class="cart-total">
-              <span>Delivery fee</span><span>Confirmed by business</span>
+              <span>Delivery fees</span><span id="checkoutDeliveryQuote">Choose an area</span>
+            </div>
+            <div class="cart-total">
+              <span>Order total</span><strong id="checkoutGrandTotal">—</strong>
             </div>
             <p class="form-note">
               Prices are checked against the current menu when you submit.
-              Delivery fee is currently set to ₦0 pending business
-              configuration. Payment preferences are recorded; no payment is
-              processed here.
+              Delivery is charged per restaurant order. Payment preferences
+              are recorded. When online payments are enabled, you can pay in
+              My Orders after the restaurant confirms.
             </p>
             <a class="btn btn-outline" style="width: 100%" href="foods.html"
               >Back to menu</a

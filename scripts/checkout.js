@@ -1,10 +1,15 @@
 import { supabase, supabaseConfigured } from "./supabase-client.js";
+import { createRiderApi } from "./rider-api.mjs";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const form = document.getElementById("checkoutForm");
   const summary = document.getElementById("checkoutSummary");
   const note = document.getElementById("checkoutNote");
   const submitButton = document.getElementById("placeOrderButton");
+  const areaInput = document.getElementById("checkoutArea");
+  const quoteLabel = document.getElementById("checkoutDeliveryQuote");
+  const grandTotal = document.getElementById("checkoutGrandTotal");
+  let quote = null, quoteKey = "", quoteSequence = 0, foodSubtotal = 0;
   const money = (value) => "₦" + Number(value).toLocaleString("en-NG");
   const cart = () => {
     try {
@@ -75,17 +80,45 @@ document.addEventListener("DOMContentLoaded", async () => {
     const total = document.createElement("div");
     total.className = "cart-total";
     const label = document.createElement("span");
-    label.textContent = "Subtotal";
+    label.textContent = "Food subtotal";
     const amount = document.createElement("strong");
     amount.textContent = money(subtotal);
     total.append(label, amount);
     summary.append(total);
+    foodSubtotal = subtotal;
     if (!subtotal) {
       submitButton.disabled = true;
       showNote(
         "Your cart items could not be matched to the current menu. Return to the menu and add them again.",
         true,
       );
+    }
+  }
+
+  function quoteItems() {
+    return cart().map((item) => item.preorderRequestId
+      ? { preorder_request_id: item.preorderRequestId, qty: Number(item.qty) }
+      : { id: Number(item.id), qty: Number(item.qty) });
+  }
+  async function refreshQuote() {
+    const sequence = ++quoteSequence;
+    const area = areaInput.value, items = quoteItems();
+    quote = null; quoteKey = ""; submitButton.disabled = true;
+    quoteLabel.textContent = area ? "Checking…" : "Choose an area";
+    grandTotal.textContent = "—";
+    if (!area || !items.length || !foodSubtotal) return;
+    try {
+      const result = await createRiderApi(supabase).quote(area, items);
+      if (sequence !== quoteSequence) return;
+      if (!Number.isFinite(Number(result.delivery_total))) throw new Error("Invalid quote");
+      quote = result; quoteKey = JSON.stringify([area, items]);
+      quoteLabel.textContent = money(result.delivery_total) +
+        (result.deliveries > 1 ? " · " + result.deliveries + " deliveries" : "");
+      grandTotal.textContent = money(foodSubtotal + Number(result.delivery_total));
+      submitButton.disabled = false;
+    } catch {
+      if (sequence !== quoteSequence) return;
+      quoteLabel.textContent = "Delivery quote unavailable";
     }
   }
 
@@ -150,6 +183,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         .slice(0, 16);
     }
     renderSummary(menuItems);
+    await refreshQuote();
+    areaInput.addEventListener("change", refreshQuote);
+    let quoteTimer;
+    areaInput.addEventListener("input", () => {
+      ++quoteSequence; quote = null; submitButton.disabled = true;
+      quoteLabel.textContent = "Checking…"; grandTotal.textContent = "—";
+      clearTimeout(quoteTimer); quoteTimer = setTimeout(refreshQuote, 350);
+    });
   } catch (error) {
     showNote(
       error.message ||
@@ -223,6 +264,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (!user) return;
       await syncAcceptedPreordersInBag(user.id);
       renderSummary(menuItems);
+      await refreshQuote();
     } catch (error) {
       console.error(
         "Accepted pre-orders could not be refreshed during checkout.",
@@ -260,6 +302,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     const values = new FormData(form);
+    if (!quote || quoteKey !== JSON.stringify([String(values.get("area") || ""), quoteItems()])) {
+      await refreshQuote();
+      showNote("Review the delivery quote before placing your order.", true);
+      return;
+    }
     const payload = {
       p_customer_name: String(values.get("name") || "").trim(),
       p_customer_phone: String(values.get("phone") || "").trim(),
@@ -295,6 +342,12 @@ document.addEventListener("DOMContentLoaded", async () => {
           "We couldn't confirm all order numbers. Check My Orders before trying again.",
         );
       }
+      let savedTotals = new Map();
+      try {
+        const { data: saved } = await supabase.from("orders")
+          .select("id,total").in("id", orders.map((order) => order.order_id));
+        savedTotals = new Map((saved || []).map((order) => [String(order.id), order.total]));
+      } catch {}
       localStorage.removeItem("jovick-cart");
       localStorage.removeItem("jovick-menu-cache");
       form.reset();
@@ -306,9 +359,10 @@ document.addEventListener("DOMContentLoaded", async () => {
           ? "Your orders have been received!"
           : "Your order has been received!";
       const amount = document.createElement("p");
-      amount.textContent =
-        "Combined order total: " +
-        money(orders.reduce((sum, order) => sum + Number(order.total || 0), 0));
+      const totals = orders.map((order) => savedTotals.get(String(order.order_id)));
+      amount.textContent = totals.every((total) => total != null)
+        ? "Combined order total: " + money(totals.reduce((sum, total) => sum + Number(total), 0))
+        : "View My Orders for your saved totals.";
       const status = document.createElement("p");
       status.textContent =
         "Each business has its own order to confirm and prepare. Payment has not been processed.";
@@ -320,7 +374,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           " — Order " +
           order.order_number +
           " — " +
-          money(order.total) +
+          (savedTotals.has(String(order.order_id)) ? money(savedTotals.get(String(order.order_id))) : "See saved total") +
           " — Awaiting confirmation";
         orderList.append(item);
       });
@@ -355,7 +409,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         true,
       );
     } finally {
-      submitButton.disabled = false;
+      submitButton.disabled = !quote || !cart().length;
       submitButton.removeAttribute("aria-busy");
     }
   });

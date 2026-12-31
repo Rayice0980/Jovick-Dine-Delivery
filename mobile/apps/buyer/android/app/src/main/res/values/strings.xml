@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Jovick Dine</string>
+    <string name="title_activity_main">Jovick Dine</string>
+    <string name="package_name">com.jovick.dine</string>
+    <string name="custom_url_scheme">com.jovick.dine</string>
+</resources>

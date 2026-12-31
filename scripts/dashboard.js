@@ -1,4 +1,5 @@
 import { supabase, supabaseConfigured } from "./supabase-client.js";
+import { createRiderApi } from "./rider-api.mjs";
 
 document.addEventListener("DOMContentLoaded", async () => {
   const message = document.getElementById("dashboardMessage");
@@ -7,6 +8,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const feedback = document.getElementById("profileFeedback");
   const signOutButton = document.getElementById("signOutButton");
   let currentUser = null;
+  let orderSnapshot = "";
+  let paymentInfo = { available: false, orders: [] };
+  const payments = createRiderApi(supabase);
+  async function refreshPayments() {
+    try {
+      const result = await payments.paymentList();
+      paymentInfo = { ...result, orders: Array.isArray(result.orders) ? result.orders : [] };
+    } catch { paymentInfo = { available: false, orders: [] }; }
+  }
 
   async function loadOrders(customerId) {
     const container = document.getElementById("ordersList");
@@ -25,6 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         .eq("customer_id", customerId)
         .order("created_at", { ascending: false });
       if (error) throw error;
+      orderSnapshot = JSON.stringify((orders || []).map(({ id, status }) => [id, status]));
       container.replaceChildren();
       if (count) count.textContent = String((orders || []).length);
       const bigNumber = document.querySelector(".order-count-card .big-number");
@@ -146,6 +157,50 @@ document.addEventListener("DOMContentLoaded", async () => {
         total.textContent = "Total " + money(order.total);
         footer.append(area, total);
         card.append(footer);
+        const payment = paymentInfo.orders.find((entry) => String(entry.order_id) === String(order.id));
+        if (payment?.paid_at && payment.provider_mode === "test") {
+          const paid = document.createElement("p");
+          paid.className = "order-meta"; paid.textContent = "Test payment completed. No real funds were collected.";
+          card.append(paid);
+        } else if (payment?.collection_state === "collected") {
+          const paid = document.createElement("p");
+          paid.className = "order-meta";
+          paid.textContent = payment.paid_at ? "Online payment recorded" : "Payment recorded";
+          card.append(paid);
+        } else if (paymentInfo.available && !window.Capacitor?.isNativePlatform?.() && payment &&
+          ["confirmed", "preparing", "out_for_delivery"].includes(order.status)) {
+          const paymentNote = document.createElement("p");
+          paymentNote.className = "order-meta"; paymentNote.setAttribute("role", "status");
+          const pay = document.createElement("button");
+          pay.type = "button"; pay.className = "btn";
+          pay.textContent = paymentInfo.mode === "test" ? "Test Paystack payment" : "Pay online with Paystack";
+          pay.addEventListener("click", async () => {
+            pay.disabled = true;
+            try {
+              const result = await payments.paymentStart(order.id);
+              if (result.paid) { await refreshPayments(); await loadOrders(customerId); }
+              else if (result.url) window.location.assign(result.url);
+              else throw new Error("Payment link unavailable.");
+            } catch (error) { paymentNote.textContent = error.message; }
+            finally { pay.disabled = false; }
+          });
+          card.append(pay);
+          if (payment.started) {
+            const check = document.createElement("button");
+            check.type = "button"; check.className = "btn btn-muted"; check.textContent = "Check payment";
+            check.addEventListener("click", async () => {
+              check.disabled = true;
+              try {
+                const result = await payments.paymentCheck(order.id);
+                if (result.paid) { await refreshPayments(); await loadOrders(customerId); }
+                else paymentNote.textContent = "Payment status · " + (result.status || "pending");
+              } catch (error) { paymentNote.textContent = error.message; }
+              finally { check.disabled = false; }
+            });
+            card.append(check);
+          }
+          card.append(paymentNote);
+        }
         const orderReports = (reports || []).filter(
           (report) => Number(report.order_id) === Number(order.id),
         );
@@ -515,7 +570,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     await syncAcceptedPreorders(currentUser.id);
+    await refreshPayments();
+    const paymentOrder = new URLSearchParams(location.search).get("payment_order");
+    if (paymentOrder && /^\d+$/.test(paymentOrder)) {
+      try {
+        const result = await payments.paymentCheck(paymentOrder);
+        await refreshPayments();
+        showMessage(result.paid ? "Your online payment has been recorded." : "Payment is not yet confirmed. You can check again in My Orders.");
+      } catch (error) { showMessage(error.message, true); }
+      const clean = new URL(location.href);
+      clean.searchParams.delete("payment_order");
+      clean.searchParams.delete("reference");
+      clean.searchParams.delete("trxref");
+      history.replaceState(null, "", clean);
+    }
     await loadOrders(currentUser.id);
+    window.setInterval(async () => {
+      if (document.visibilityState !== "visible" || !currentUser) return;
+      try {
+        const { data, error } = await supabase.from("orders").select("id,status")
+          .eq("customer_id", currentUser.id).order("created_at", { ascending: false });
+        if (error) return;
+        const next = JSON.stringify((data || []).map(({ id, status }) => [id, status]));
+        if (next !== orderSnapshot && !document.querySelector("textarea:focus, input:focus, select:focus")) {
+          await loadOrders(currentUser.id);
+          showMessage("Your order status has been updated.");
+        }
+      } catch {}
+    }, 30000);
     window.setInterval(() => {
       if (document.visibilityState === "visible")
         syncAcceptedPreorders(currentUser.id).catch(() => {});
